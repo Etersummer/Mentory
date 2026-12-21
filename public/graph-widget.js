@@ -75,8 +75,11 @@
           elements[id]=value;moved ||= JSON.stringify(value)!==JSON.stringify(item.initial);
         }
         for(const [label,item] of observations){
-          const raw=item.value();
-          const value=(typeof raw==='number' && Number.isFinite(raw))?Number(raw.toPrecision(9)):String(raw??'');
+          let value;
+          try {
+            const raw=item.value();
+            value=typeof raw==='number' ? (Number.isFinite(raw)?Number(raw.toPrecision(9)):'未定义') : String(raw??'');
+          } catch { value='计算失败'; }
           readouts[label]=value;if(item.dd.textContent!==String(value))item.dd.textContent=String(value);
         }
         reset.hidden=!tracked.size;reset.disabled=!moved;

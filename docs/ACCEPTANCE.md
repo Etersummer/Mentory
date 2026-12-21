@@ -13,6 +13,8 @@
 
 ## 现行检查
 
+共享黑板与教具增量用 `node --test tests/markdown-finance.test.mjs tests/graph-readouts.test.mjs` 检查金额与偏导混排、平级中文下标、希腊字母、相邻公式、多行推导、矩阵、积分、分段函数、代码保护和流式闭合，以及数值奇点/异常读数的隔离与恢复。用 `node tests/tax-incidence-browser.mjs` 从课程入口验证独立经济学示例的三个滑块、零税/临界/超额停市、连续调参、消息桥、落盘、刷新与重置。环境沿用 `.tools` Playwright、本地 Chromium、仓库外临时目录和随机端口；不需要模型 Key。非有限值若已被作者格式化成普通字符串，不按关键词推断其含义；嵌套中文下标未纳入本次支持范围。
+
 运行 `node --test tests/workspace-route.test.mjs`，核对含斜杠、问号、百分号和中文的路径段与查询参数往返，以及标签页和工作区隔离。用 `node tests/navigation-browser.mjs` 在 Chromium 从课程群打开资料库，刷新并核对群聊来源，翻到合成 PDF 的第二页，与本课私教共读并引用选区。缺连接时进入设置，切换分区后返回，再前进、刷新、后退，核实原输入、引用、物理页和唯一高亮。换课检查旧草稿和引用不可见。扣住学习记录读取，切到安排再回到同一记录地址，放行旧结果，核对取消信号与新列表。向历史注入其他工作区标识并刷新，返回设置的默认上级。
 
 用 `node tests/independent-video-browser.mjs` 在 Chromium 与 Firefox 复验独立入口、同课分栏、跨课切换和版本选择。用 `node tests/classroom-archive-races-browser.mjs` 核对编辑和归档时的续播，短音轨也应先从服务端读到继续推进的秒数，再读到自然播完。用 `node tests/ui-controls-browser.mjs` 检查视频列表迟到、六个文件页签和窄屏面板切换。迟到场景故意让测试端在收到取消信号后仍交付响应，分别检查客户端发出取消和拒绝覆盖新画面。
