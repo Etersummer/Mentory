@@ -135,6 +135,35 @@ npx github:bnncrr/Mentory
 
 ---
 
+## 项目结构与快速验证
+
+### 目录结构
+
+- `server/`：本地服务、老师会话与学习数据管理。
+- `public/`：浏览器界面、共享黑板与课堂播放器。
+- `AGENTS.md`：工程协作约定与验收入口。
+- `docs/`：使用手册、产品契约与验收要求。
+- [`docs/examples/`](docs/examples/)：自编学习材料与展厅样例。
+- `tests/`：自动化测试与浏览器验证脚本。
+- `.env.example`：模型、端口与数据目录的配置示例。
+
+### 国内安装源与最小验证样例
+
+从源码运行时，可用国内 npm 镜像安装依赖：
+
+```sh
+git clone https://github.com/bnncrr/Mentory.git
+cd Mentory
+npm install --registry=https://registry.npmmirror.com
+npm start
+```
+
+1. 启动后，在「设置 → 模型接入」填入自己的 API Key，检查连接并保存。使用默认 DeepSeek 连接时，也可在启动前通过根目录的 `.env` 文件设置 `MENTORY_API_KEY`。
+2. 把自编样例 [概率入门.md](docs/examples/概率入门.md) 或自己的学习材料发给班主任，附上「帮我把这份资料归课并按它讲一遍」。
+3. 班主任会按需建课并归档资料。打开对应课程老师的对话，左侧显示讲解，右侧共享黑板同步展示公式和推导步骤。点击或圈画不懂的步骤，再发消息追问。刷新页面后，对话和板书仍保存在本地。
+
+---
+
 ## 开源许可
 
 Mentory 采用 [MIT 许可证](LICENSE) 开源。上游组件的许可见 [第三方声明](docs/THIRD_PARTY_NOTICES.md)。
