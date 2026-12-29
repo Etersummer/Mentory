@@ -1,3 +1,6 @@
+// Includes source and tool description excerpts from DS Bot 5e9b7da8882da3b68d8a0624342708c2150a9156,
+// ds-bot/src/host/ (Fei2411 and the DS Bot contributors, Apache-2.0).
+// Mentory matches and replaces these fragments in memory when loading host modules.
 import {createHash} from 'node:crypto';
 import {realpathSync} from 'node:fs';
 import {registerHooks} from 'node:module';

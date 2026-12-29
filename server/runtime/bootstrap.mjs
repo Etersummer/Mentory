@@ -33,6 +33,10 @@ export function resolveUpstream(name) {
 
 export const upstreamImport = name => import(pathToFileURL(resolveUpstream(name)).href);
 
+// Profile assembly adapted from DS Bot 5e9b7da8882da3b68d8a0624342708c2150a9156, app/src/profile.mjs.
+// Fei2411 and the DS Bot contributors, Apache-2.0.
+// See docs/licenses/DS-Bot-Apache-2.0.txt and docs/licenses/DS-Bot-NOTICE.txt.
+// Mentory creates the profile directories, keeps user bundles and reports skipped bundles.
 const profileName = 'mentory';
 const applicationBundles = [
   '@deepseek-ai/dsh-base',

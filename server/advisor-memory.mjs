@@ -126,6 +126,9 @@ async function scopeOwners(store, courseId) {
   }));
 }
 
+// Scope paths and ID mapping follow DS Bot 5e9b7da8882da3b68d8a0624342708c2150a9156,
+// ds-bot/src/host/memory.js (Fei2411 and the DS Bot contributors, Apache-2.0).
+// Mentory checks for string IDs and opens each directory through its parent handle.
 async function openScope(root, owner, create = false) {
   if (!root) return null;
   if (owner.team) return childDirectory(root,'team',create);

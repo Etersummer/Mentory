@@ -696,6 +696,9 @@ function nativeLine(raw){
       broken:point,broken2:point,curve:point,cubic:value=>array(value,2,2).map(point)})};
 }
 
+// Double-elbow routing adapted from OpenMAIC 2da5a456e4f0330fe0963fbd0da22869c6fb9870,
+// packages/@openmaic/renderer/src/utils/element.ts (THU-MAIC, MIT).
+// Mentory returns a command and vertices instead of an SVG path string.
 function lineSegments(element){
   const {start,end,broken,broken2,curve,cubic}=element;
   let command='L', controls=[];

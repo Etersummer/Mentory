@@ -67,7 +67,7 @@ async function rewriteJson(file, update, required = false) {
 }
 
 // The persisted layout comes from DSH 0.2.2-rc.1's JSONL plugin (MIT, see
-// licenses/DeepSeek-Harness-LICENSE.txt). Escape UTF-16 code units individually
+// docs/licenses/DeepSeek-Harness-LICENSE.txt). Escape UTF-16 code units individually
 // and keep its exact component limit for sessions stored under long paths.
 function projectKey(cwd) {
   if (cwd === undefined) return '_no-cwd';

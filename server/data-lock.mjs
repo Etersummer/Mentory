@@ -57,6 +57,8 @@ export async function acquireFileLock(filename){
 
 export async function acquireNativeSessionLock(filename){
  if(process.platform!=='win32')return acquireFileLock(filename);
+ // Windows semaphore adapted from @deepseek-ai/dsh-session-persistence-jsonl 0.2.2-rc.1,
+ // lib/index.js (DeepSeek, MIT). See docs/licenses/DeepSeek-Harness-LICENSE.txt.
  // Match dsh-session-persistence-jsonl's pinned Windows lease. A separate
  // filesystem lock would not exclude the Harness writing to this session.
  const api=windowsLocks();

@@ -30,11 +30,19 @@
 
 ## 上游改编与加载方式
 
-**DS Bot** 的原仓库地址 `Fei2411/DS-Bot` 已重定向至 [Fei-Craft/DS-Bot](https://github.com/Fei-Craft/DS-Bot)。前端 [ds-bot-source.js](../public/vendor/ds-bot-source.js) 仅提取了上游 `src/client/sources.js` 中的 `createSource`，并调整了取消订阅时的清理逻辑。
+**DS Bot** 的原仓库地址 `Fei2411/DS-Bot` 已重定向至 [Fei-Craft/DS-Bot](https://github.com/Fei-Craft/DS-Bot)。前端 [ds-bot-source.js](../public/vendor/ds-bot-source.js) 仅提取了上游 `src/client/sources.js` 中的 `createSource`，并调整了取消订阅时的清理逻辑。相同的取消订阅写法也见于同版上游测试。
 
 服务端 [宿主适配器](../server/runtime/ds-bot-host.mjs) 在加载时核对原件 SHA-256，在内存中适配 `src/host/` 下的 9 个模块，保留依赖目录中的原文件。会话与恢复涉及 `parts.js`、`resume.js`、`handoffs.js`，权限与团队管理涉及 `capabilities.js`、`roster.js`、`groups.js`、`tools.js`，存储与教师记忆涉及 `store.js`、`memory.js`。
 
+Mentory 的 `server/runtime/bootstrap.mjs` 参考并改编了 DS Bot 桌面应用的 profile 组装与预设处理逻辑，`server/advisor-memory.mjs` 沿用了其记忆作用域目录命名规则。宿主适配器包含用于定位和替换的上游源码及工具说明片段。`scripts/verify-native-dsbot.mjs` 核对原生搜索回执。
+
+**DeepSeek Harness（DSH）** 的 JSONL 会话持久化规则也用于工作区迁移与会话加锁。`scripts/workspace-relocation.mjs` 沿用其 `projectKey` 路径编码规则，`server/data-lock.mjs` 在 Windows 上使用与其兼容的命名信号量锁。`server/scheduled-turns.mjs` 按 DSH 的定时消息格式解析消息，`.runtime/office/dependencies.mjs` 参考其工作区依赖工具的说明模板，改为读取本地 Office 依赖清单。
+
 **OpenMAIC** 的内置课堂生成路径直接调用 SDK，需要配置相应模型。远程 OpenMAIC 工具另行连接用户配置的服务。Mentory 还适配了主仓的角色选角提示词，通过 `server/vendor/openmaic-director/` 中的 Director 驱动课堂讨论，并保留了项目样例 `server/vendor/openmaic-projects/future-self-lite/`。这些内容沿用 [THU-MAIC 的 MIT 许可](licenses/OpenMAIC-generation-MIT.txt)。
+
+以下部分改编了 OpenMAIC 的源码或文案：PPTX 导入 worker（`server/classroom-pptx-worker.mjs`）、双折线路由（`server/classroom-artifact.mjs`）、测验兼容报错文案（`server/classroom-quiz-runtime.mjs`）和离线播放器中文词表（`public/classroom-player/openmaic.html`）。Stage 构建补丁脚本 `scripts/openmaic-stage/build.mjs` 包含用于定位和替换的上游代码及样式片段。
+
+测试夹具 `tests/fixtures/widget-rendering-fixture.js` 保留了 OpenMAIC 生成的教具代码，`tests/fixtures/classroom-player/classroom.json` 保留了 `@openmaic/generation` 的默认幻灯片主题。
 
 **THU-MAIC/dsh-openmaic** 是独立的 Harness 插件，版权署名为 OpenMAIC contributors，与 DeepSeek Harness 的作者 DeepSeek 不同。插件提供教具、客户端和技能模板，Mentory 改编了沙箱外壳以保存和恢复黑板交互状态。
 

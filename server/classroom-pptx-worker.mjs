@@ -13,6 +13,9 @@ globalThis.fetch=(input,init)=>{
   return localFetch(input,init);
 };
 
+// LocalXHR adapted from OpenMAIC 2da5a456e4f0330fe0963fbd0da22869c6fb9870,
+// lib/server/agent-runtime/import-pptx-worker.mjs (THU-MAIC, MIT).
+// Mentory only loads embedded data URLs and omits header management.
 class LocalXHR {
   static UNSENT=0;
   static OPENED=1;
