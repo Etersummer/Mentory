@@ -97,10 +97,45 @@
         "adapter": "server/runtime/ds-bot-host.mjs",
         "purpose": "Track the detached idle context check to keep cancellation, model selection, and rollover in the originating product turn."
       },
+      "ds-bot/src/host/resume.js": {
+        "sha256": "8828ebecff8b469f9773ad4020f755962befa628913d343240f6b7f7b8c3b1ee",
+        "adapter": "server/runtime/ds-bot-host.mjs",
+        "purpose": "Defer interrupted work until classroom recovery and retain pending turn records."
+      },
+      "ds-bot/src/host/handoffs.js": {
+        "sha256": "7a5a56808d7af1cf9642fb77f4f02237c641d9108a1ddfd79c4bd42bb63e77c0",
+        "adapter": "server/runtime/ds-bot-host.mjs",
+        "purpose": "Schedule lost handoff reconciliation through classroom recovery."
+      },
       "ds-bot/src/host/capabilities.js": {
         "sha256": "de00bf540137da28f4bd3e28cec2af87b95a5f9672e4f5461da9c9e94a1cc1c3",
         "adapter": "server/runtime/ds-bot-host.mjs",
         "purpose": "Reconcile saved capabilities only in owner-private sessions while Mentory's full-access preset is active."
+      },
+      "ds-bot/src/host/roster.js": {
+        "sha256": "fa5741b24b473d6d300824fd4e5a23cc676578877846f391a2ce4bffeacdc06f",
+        "adapter": "server/runtime/ds-bot-host.mjs",
+        "purpose": "Manage course room membership through the trusted course roster."
+      },
+      "ds-bot/src/host/groups.js": {
+        "sha256": "22265ba10a4e0936a59dc3137136dce4eb7e4a6a2467fea2be9df10a8c9ee7b7",
+        "adapter": "server/runtime/ds-bot-host.mjs",
+        "purpose": "Apply course discussion policy to participants, transcript limits and round scheduling."
+      },
+      "ds-bot/src/host/tools.js": {
+        "sha256": "fe0999ab2972385108d612eb743a4170cbc1ad3eabe0d2be1c42edd55e280dc4",
+        "adapter": "server/runtime/ds-bot-host.mjs",
+        "purpose": "Hide private peer activity from directory listings."
+      },
+      "ds-bot/src/host/store.js": {
+        "sha256": "0000c7ea794160c744bb2d46f70dc6a20fa931a73cbc86a19e7ad9af788b9f0f",
+        "adapter": "server/runtime/ds-bot-host.mjs",
+        "purpose": "Apply bot defaults inside the native write queue with rollback on failure."
+      },
+      "ds-bot/src/host/memory.js": {
+        "sha256": "e9ee37c8997affec9af80a98f82829fef81a89797475131a0a3d4401001d496b",
+        "adapter": "server/runtime/ds-bot-host.mjs",
+        "purpose": "Attach the verified classroom message reference to teacher memory entries."
       }
     },
     "office": {

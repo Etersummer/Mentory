@@ -164,6 +164,17 @@ npm start
 
 ---
 
-## 开源许可
+<a id="开源许可"></a>
 
-Mentory 采用 [MIT 许可证](LICENSE) 开源。上游组件的许可见 [第三方声明](docs/THIRD_PARTY_NOTICES.md)。
+## 开源许可与致谢
+
+Mentory 自有代码采用 [MIT 许可证](LICENSE)。感谢以下开源项目的维护者和贡献者。
+
+### 代码复用与上游组件
+
+- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（MIT）：提供智能体运行循环、工具、会话持久化和模型接入。
+- [DS Bot](https://github.com/Fei-Craft/DS-Bot)（Apache-2.0）：提供长期 Bot、团队会话、记忆与消息投递。我们改编了它的前端状态管理函数，并在加载时适配了部分宿主模块。
+- [OpenMAIC](https://github.com/THU-MAIC/OpenMAIC)（MIT）：提供课堂生成、互动教具处理、播放与编辑、课堂讨论与教学技能。Mentory 集成并改编了 Stage、独立播放器等组件。
+- [dsh-openmaic](https://github.com/THU-MAIC/dsh-openmaic)（MIT）：提供教具插件、客户端和技能模板。我们改编了它的沙箱外壳，让黑板可以保存和恢复交互状态。
+
+第三方代码和资源保留各自的许可与版权声明。完整组件清单、许可文本与版本记录见 [第三方声明](docs/THIRD_PARTY_NOTICES.md)、[许可文本目录](docs/licenses/) 与 [上游版本记录](docs/UPSTREAM.lock.json)。
