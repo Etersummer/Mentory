@@ -26,3 +26,24 @@ A&=\begin{bmatrix}1&2\\3&4\end{bmatrix}\\
   assert.match(html,/class="katex"/);
   assert.doesNotMatch(html,/math-invalid|math-pending/);
 });
+
+test('预算区间后的矩阵、偏导和独立公式环境各自闭合',()=>{
+  const matrix=String.raw`\begin{aligned}H&=\begin{pmatrix}1&2\\2&1\end{pmatrix}\end{aligned}`;
+  for(const prefix of ['预算 $100 到 $250，','预算 $100-$250: ','<p>$100 至 $250。</p><p>']){
+    for(const formula of [matrix,'\\(x_1\\)','\\[x_1\\]']){
+      const {formulas}=isolateMath(prefix+formula);
+      assert.deepEqual(formulas.map(f=>f.raw),[formula]);
+      assert.equal(formulas[0].invalid,false);
+    }
+  }
+});
+
+test('教具预处理只保护正文金额，不改脚本、属性和代码中的美元符号',async()=>{
+  const {processWidget}=await import('../server/widgets.mjs');
+  const script='<script>window.price="$250，$x$"</script>';
+  const code='<code data-price="$100">$250，$x$</code>';
+  const output=processWidget(script+code+'<p>预算 $100 到 $250，$x$ 与 $100+x$</p>');
+  assert.ok(output.includes(script) && output.includes(code));
+  assert.ok(output.includes('预算 &#36;100 到 &#36;250，\\(x\\) 与 \\(100+x\\)'));
+  assert.equal(processWidget(output),output);
+});

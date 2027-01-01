@@ -58,8 +58,9 @@ export function isolateMath(source,{streaming=false}={}) {
     }
     if(open) {
       const start=i+open.length,end=closeAt(source,close,start,open==='$');
-      // OpenMAIC may already have converted the next formula to \(…\) or \[…\].
-      if(open==='$' && /^\d[\d,]*(?:\.\d+)?\s*(?:[-+*/(]\s*)?\\[(\[]/.test(source.slice(start))){
+      // A price cannot span HTML paragraphs or consume a separately delimited derivation.
+      if(open==='$' && /^\d[\d,]*(?:\.\d+)?\s*(?:[-+*/(，。：；,:;]\s*)?(?:\\[(\[]|<\/|<br\b|\\begin\{)/i.test(source.slice(start))
+        && !(end!==-1 && /\\end\{[^}]+\}\s*$/.test(source.slice(start,end)))){
         output+=source[i++];
         continue;
       }
