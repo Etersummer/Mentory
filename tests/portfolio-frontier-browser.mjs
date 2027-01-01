@@ -83,6 +83,34 @@ try{
   await vol.evaluate(el=>{el.value=36;el.dispatchEvent(new Event('input',{bubbles:true}));});
   await weight.evaluate(el=>{el.value=75;el.dispatchEvent(new Event('input',{bubbles:true}));});
   assert.equal((await verify(frame)).risk,0);
+  // No animation-frame or debounce waits between controls, even at the singular covariance limits.
+  const burst=await frame.locator('#plot').evaluate(plot=>{
+    const board=Object.values(JXG.boards)[0],point=board.select('当前组合');
+    const cases=[[0,-1,15],[100,1,40],[50,0,25],[75,-1,36],[1,.99,15],[99,-.99,40]];
+    let events=0;
+    for(let i=0;i<60;i++){
+      const values=cases[i%cases.length];
+      for(const [index,id] of ['weight','rho','vol'].entries()){
+        const input=document.getElementById(id);
+        input.value=values[index];
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        events++;
+        const s=Mentory.getState();
+        const path=board.select('有效前沿').rendNode.getAttribute('d');
+        if(s[id]!==values[index] || ![s.risk,s.expected,s.minimum,point.X(),point.Y()].every(Number.isFinite)
+          || !path || /NaN|Infinity/.test(plot.innerHTML) || Math.abs(point.X()-s.risk)>1e-8
+          || document.getElementById('risk').value!==s.risk.toFixed(2)+'%')throw Error('调参异常 '+events+' '+id);
+      }
+    }
+    return {events,state:Mentory.getState()};
+  });
+  assert.equal(burst.events,180);
+  const capture=await page.evaluate(async()=> (await window.MindAlongBoard.captureSubmission()).board.pages[0].blocks[0].widget.state);
+  assert.equal(capture.observation.status,'captured');
+  assert.deepEqual(capture.app,burst.state);
+  assert.deepEqual(capture.observation.controls,{weight:'99',rho:'-0.99',vol:'40'});
+  assert.deepEqual(await verify(frame),burst.state);
+  await rho.press('Home');
   await vol.press('End');
   await weight.evaluate(el=>{
     for(let i=0;i<=70;i++){el.value=i;el.dispatchEvent(new Event('input',{bubbles:true}));}
