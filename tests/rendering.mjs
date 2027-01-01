@@ -7,7 +7,6 @@ import {PNG} from 'pngjs';
 import {createApp} from '../server/app.mjs';
 import {indexCourseWorkspace} from '../server/source-collections.mjs';
 import {renderingFixtures} from './fixtures/rendering-fixtures.js';
-import {processWidget} from '../server/widgets.mjs';
 const root=path.resolve('.'),dir=path.join(root,'test-results/rendering',String(Date.now()));await fs.mkdir(dir,{recursive:true});process.env.PLAYWRIGHT_BROWSERS_PATH=path.join(root,'.tools/browsers');
 const require=createRequire(import.meta.url),{chromium}=require('../.tools/node_modules/playwright');
 const httpServer=createServer();
@@ -104,34 +103,6 @@ try {
  const currency=page.locator('[data-fixture="currency-code"] .message-content');assert.match(await currency.innerText(),/\$5/);assert.equal(await currency.locator('code .katex').count(),0);
  await page.evaluate(async()=>{const {renderMarkdown}=await import('/markdown.js');const host=document.createElement('section');host.id='stream-test';host.className='fixture message-content';document.body.append(host);for(const text of ['已完成 \\(x=2\\)。接着 \\(\\frac{a}{','已完成 \\(x=2\\)。接着 \\(\\frac{a}{b}\\)'])host.innerHTML=renderMarkdown(text,{streaming:true});});assert.equal(await page.locator('#stream-test .katex').count(),2);assert.equal(await page.locator('#stream-test .math-pending').count(),0);result.checks.push('流式半截闭合后完成数学排版，无重复嵌套');
  await page.evaluate(async()=>{const {BoardRenderer}=await import('/board.js');const host=document.createElement('div');host.id='board-fixture';document.body.append(host);const renderer=new BoardRenderer(host,{readOnly:true});renderer.render({version:1,currentPageId:'p',pages:[{id:'p',title:'四类公式与代码',width:1000,height:720,ink:[],notes:[],blocks:[{id:'math',type:'html',html:'<p>中文 $x_i^2$ 与 \\(\\frac{1}{2}\\)</p><p>$$\\int_0^1 x\\,dx$$</p><p>\\[\\begin{cases}x^2&amp;x&gt;0\\\\0&amp;x\\le0\\end{cases}\\]</p><pre><code class="language-python">price = "$5"\nif price:\n    print(price)</code></pre>'}]}]});await renderer.ready();});assert.equal(await page.locator('#board-fixture .katex').count(),4);assert.equal(await page.locator('#board-fixture pre .katex').count(),0);result.checks.push('黑板共享数学渲染，代码语义不被公式吞掉');
- const marginal=String.raw`\frac{\partial U}{\partial x_1} = \lambda p_1`;
- const hessian=String.raw`\begin{aligned}
-H&=\begin{pmatrix}1&2\\2&1\end{pmatrix}\\
-D&=1-4
-\end{aligned}`;
- const cashHtml='<p>PV=$100+$x$</p><p>$$J=-1$$</p>';
- const examHtml='<p>预算 $100 到 $250，$'+marginal+'$</p><p>成本 $100-$250：'+hessian+'</p>';
- await page.evaluate(async({html,widgetHtml})=>{
-   const {BoardRenderer,emptyBoard}=await import('/board.js');
-   const board=emptyBoard();
-   board.pages[0].blocks=[{id:'cash',type:'html',html},{id:'cash-widget',widget:{kind:'html',html:widgetHtml}}];
-   const host=document.createElement('div');
-   host.id='cash-proof';
-   document.body.append(host);
-   const renderer=new BoardRenderer(host,{readOnly:true});
-   renderer.render(board);
-   await renderer.ready();
- },{html:cashHtml+examHtml,widgetHtml:processWidget(cashHtml+examHtml)});
- for(const surface of [page.locator('#cash-proof .board-prose'),page.frameLocator('#cash-proof iframe').locator('body')]){
-   await surface.locator('.katex').first().waitFor();
-   assert.match(await surface.innerText(),/PV=\$100\+/);
-   const annotations=await surface.locator('annotation').allTextContents();
-   assert.deepEqual(annotations.slice(0,2),['x','J=-1']);
-   assert.deepEqual(annotations.slice(2),[marginal,hessian]);
-   assert.match(await surface.innerText(),/预算 \$100 到 \$250，/);
-   assert.equal(await surface.locator('.math-invalid,.math-pending').count(),0);
- }
- await page.locator('#cash-proof').evaluate(el=>el.remove());
  await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(root,'test-results/05-rendering.png')});
  await page.reload();await page.waitForFunction(()=>window.__RENDERING_FIXTURES_READY__);assert.equal(await page.locator('[data-fixture="four-delimiters"] .katex').count(),4);result.checks.push('刷新回看公式与最终排版一致');
  await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));result.checks.push('窄屏长公式与代码不撑破宿主页面');assert.deepEqual(result.errors,[]);

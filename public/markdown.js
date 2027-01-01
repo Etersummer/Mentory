@@ -15,19 +15,17 @@ const numericRatio=/^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+$/;
 function inlineMathLooksValid(tex) {
   if(!tex||tex.trim()!==tex||/[\r\n]/.test(tex))return false;
   // Ordinary currency and prose ("$5 and $10", "价格$5与$10") remain text.
-  const withoutText=tex.replace(/\\(?:text|textrm|textnormal|textbf|textit)\s*\{[^{}]*\}/g,'x')
-    .replace(/_\s*\{[\p{Script=Han}\d]+\}/gu,'_x');
+  const withoutText=tex.replace(/\\(?:text|textrm|textnormal|textbf|textit)\s*\{[^{}]*\}/g,'x');
   if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(withoutText))return false;
   if(/^\d[\d.,]*\s+[A-Za-z]{2,}(?:\s|$)/.test(tex))return false;
   // Ratios may contain only numbers and colons, as in $1:1:1$.
-  if(numericRatio.test(tex)||/^\d+(?:,\d+)+$/.test(tex))return true;
+  if(numericRatio.test(tex))return true;
   return /[A-Za-z\\=^_{}+*/|<>()\[\]-]/.test(tex)||/^[-+]?\d+(?:\.\d+)?$/.test(tex);
 }
 function plausiblePartialDollar(text) {
   const trimmed=text.trim();
   if(!trimmed||/^\d[\d.,]*(?:\s|$)/.test(trimmed))return false;
-  return /[A-Za-z\\=^_{}+*/|<>()\[\]-]/.test(trimmed)&&!/[\r\n\p{Script=Han}]/u.test(
-    trimmed.replace(/\\text\{[^}]*\}?/g,'').replace(/_\s*\{[\p{Script=Han}\d]+\}?/gu,'_x'));
+  return /[A-Za-z\\=^_{}+*/|<>()\[\]-]/.test(trimmed)&&!/[\r\n\p{Script=Han}]/u.test(trimmed.replace(/\\text\{[^}]*\}?/g,''));
 }
 const MATH_ENVIRONMENTS=new Set(['align','align*','alignat','alignat*','aligned','alignedat','equation','equation*','gather','gather*','gathered','split','cases','dcases','matrix','pmatrix','bmatrix','Bmatrix','vmatrix','Vmatrix','smallmatrix','array']);
 function environmentEnd(source,name,start){let depth=1;const pattern=/\\(begin|end)\{([^}]+)\}/g;pattern.lastIndex=start;let match;while((match=pattern.exec(source))){if(match[2]!==name||escaped(source,match.index))continue;depth+=match[1]==='begin'?1:-1;if(depth===0)return pattern.lastIndex;}return -1;}
@@ -60,21 +58,8 @@ export function isolateMath(source,{streaming=false}={}) {
     }
     if(open) {
       const start=i+open.length,end=closeAt(source,close,start,open==='$');
-      // A price cannot span HTML paragraphs or consume a separately delimited derivation.
-      const pricePrefix=open==='$' && source.slice(start).match(/^\d[\d,]*(?:\.\d+)?\s*(?:([-+*/(，。：；,:;])\s*)?(\\[(\[]|<\/|<br\b|\\begin\{)/i);
-      // A coefficient and a matrix can share a single inline pair, including a suffix.
-      if(pricePrefix && (pricePrefix[2]!=='\\begin{' || end===-1 || /[，。：；:;]/.test(pricePrefix[1]||''))){
-        output+=source[i++];
-        continue;
-      }
       if(end!==-1) {
         const tex=source.slice(start,end);
-        // In "$100+$x$" the second dollar opens a formula. Preserve standalone "$2+$".
-        if(open==='$' && /^\d[\d,]*(?:\.\d+)?(?:\s*[-+*/(]$|[。；，])/.test(tex)
-          && /\S/.test(source[end+1]||'') && (streaming || closeAt(source,'$',end+1,true)!==-1)){
-          output+=source[i++];
-          continue;
-        }
         if(open!=='$'||(inlineMathLooksValid(tex)&&!/^\d/.test(source[end+1]||''))) {const to=end+close.length;keep(tex,display,source.slice(i,to));i=to;continue;}
       } else if(open!=='$'||plausiblePartialDollar(source.slice(start))) {
         keep('',display,source.slice(i),streaming,!streaming);i=source.length;continue;
