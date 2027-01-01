@@ -121,7 +121,12 @@ export function openBoardHistory({api, teacherId, messageId, submission, imageUr
           const {ordinal,tex}=confirmedReference.formula;
           target=wrap&&boardReferenceFormulaTargets(block,wrap)
             .find(({formula})=>formula.ordinal===ordinal&&formula.tex===tex)?.element;
-          target?.classList.add('board-reference-formula-target');
+          if(target){
+            const range=document.createRange();
+            range.selectNode(target);
+            revealBoardPassage(wrap,range);
+            target.classList.add('board-reference-formula-target');
+          }
           if(!target)missingReference='原公式暂时无法定位。仍可查看当时保存的题页。';
         }else{
           target=wrap;

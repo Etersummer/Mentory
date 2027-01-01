@@ -165,6 +165,29 @@ try {
   assert.equal((await archivedFormula.getAttribute('data-tex')).trim(),'J=-1');
   await page.keyboard.press('Escape');
   await dialog.waitFor({state:'hidden'});
+  for(const width of [1560,390]){
+    await page.setViewportSize({width,height:844});
+    await page.evaluate(async()=>{
+      const {openBoardHistory}=await import('/board-history.js');
+      const {boardReferenceHash}=await import('/board-reference.js');
+      const {emptyBoard}=await import('/board.js');
+      const board=emptyBoard(),sheet=board.pages[0];
+      const block={id:'nested',type:'html',html:
+        '<p>$$J=-1$$</p><details><summary>第二步</summary><details><summary>推导</summary>$$J=-1$$</details></details>'+
+        '<details><summary>第三步</summary>其他内容</details>'};
+      sheet.blocks.push(block);
+      openBoardHistory({submission:{board},reference:{pageId:sheet.id,blockId:block.id,
+        sourceHash:await boardReferenceHash(block),formula:{ordinal:2,tex:'J=-1'}}});
+    });
+    await archivedFormula.waitFor({timeout:5000});
+    assert.deepEqual(await dialog.locator('details').evaluateAll(nodes=>nodes.map(n=>n.open)),[true,true,false]);
+    assert.ok(await archivedFormula.evaluate(el=>{
+      const rect=el.getBoundingClientRect(),view=el.closest('.history-viewport').getBoundingClientRect();
+      return el.closest('details details') && rect.top>=view.top && rect.bottom<=view.bottom;
+    }));
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+  }
   assert.deepEqual(errors,[]);
   assert.deepEqual(blocked,[]);
   await writeFile(path.join(output,'summary.json'),JSON.stringify({source,identity,revealed,focused,errors,blocked},null,2)+'\n');
