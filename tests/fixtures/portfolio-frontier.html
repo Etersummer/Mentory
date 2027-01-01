@@ -8,6 +8,9 @@
 *{box-sizing:border-box}
 body{margin:0;padding:12px;color:#203246;background:white;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}
 p{margin:4px 0}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+button{font:inherit;font-size:14px;color:#08685f;background:white;border:1px solid #90bcb6;border-radius:5px;padding:5px 10px;cursor:pointer}
+button:hover{background:#edf8f6}
 #plot{height:300px;width:100%;border:0}
 .legend{font-size:14px;display:flex;gap:14px;flex-wrap:wrap}
 label{display:grid;grid-template-columns:7em 1fr 4em;gap:6px;align-items:center;margin:8px 0}
@@ -19,7 +22,8 @@ section output{display:block;font-weight:650;font-size:1.25em}
 </style>
 </head>
 <body>
-<p>无卖空 · A 收益 8%，波动率 12% · B 收益 15%</p>
+<header><p>无卖空 · A 收益 8%，波动率 12% · B 收益 15%</p>
+<button type="button" id="reset">恢复初始参数</button></header>
 <div class="legend"><span style="color:#08776c">━ 有效前沿</span><span style="color:#637991">┄ 其他组合</span><span style="color:#ad5419">● 当前组合</span><span>◆ 最小方差</span></div>
 <div id="plot" class="jxgbox" role="img" aria-label="风险与预期收益的可行组合"></div>
 <label>A 权重 <input type="range" id="weight" min="0" max="100" value="50"><output id="wLabel" for="weight"></output></label>
@@ -57,6 +61,10 @@ section output{display:block;font-weight:650;font-size:1.25em}
     if(Number.isFinite(saved[input.id]))input.value=saved[input.id];
     input.addEventListener('input',update);
   }
+  el('reset').addEventListener('click',()=>{
+    for(const input of controls)input.value=input.defaultValue;
+    update();
+  });
   // Volatilities and returns are in percentage points. B is always riskier than A.
   let w,r,b,minimum;
   const mean=t=>15-7*t;

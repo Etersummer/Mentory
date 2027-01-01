@@ -60,7 +60,8 @@ try{
   const frame=page.frameLocator('#board-host [data-block-id="portfolio"] iframe');
   await frame.locator('.katex').first().waitFor({timeout:10000});
   await page.getByRole('button',{name:'操作教具',exact:true}).click();
-  await verify(frame);
+  const initial=await verify(frame);
+  assert.deepEqual([initial.weight,initial.rho,initial.vol],[50,0.3,25]);
   await frame.locator('body').screenshot({path:'test-results/portfolio-frontier.png'});
   const weight=frame.locator('#weight'),rho=frame.locator('#rho'),vol=frame.locator('#vol');
   await weight.scrollIntoViewIfNeeded();
@@ -124,6 +125,18 @@ try{
   await page.waitForFunction(()=>document.querySelector('#board-saved').textContent==='已保存');
   await page.reload();
   assert.deepEqual(await state(frame),last);
+  await page.getByRole('button',{name:'操作教具',exact:true}).click();
+  await frame.getByRole('button',{name:'恢复初始参数'}).click();
+  const reset=await page.evaluate(async()=> (await window.MindAlongBoard.captureSubmission()).board.pages[0].blocks[0].widget.state);
+  assert.deepEqual(reset.app,initial);
+  assert.deepEqual(reset.observation.controls,{weight:'50',rho:'0.3',vol:'25'});
+  assert.equal(reset.observation.status,'captured');
+  assert.equal(reset.observation.readouts.risk,initial.risk.toFixed(2)+'%');
+  assert.deepEqual(await verify(frame),initial);
+  await page.waitForFunction(()=>document.querySelector('#board-saved').textContent==='已保存');
+  assert.deepEqual(app.store.getBoard(teacher.id).pages[0].blocks[0].widget.state.app,initial);
+  await page.reload();
+  assert.deepEqual(await state(frame),initial);
   await page.getByRole('button',{name:'操作教具',exact:true}).click();
   await rho.press('ArrowRight');
   const final=await verify(frame);
