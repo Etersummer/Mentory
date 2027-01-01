@@ -207,7 +207,8 @@ try {
         && row.closest('details').open && rect.height>0 && rect.top>=view.top && rect.bottom<=view.bottom;
     }));
     await page.keyboard.press('Escape');
-    await dialog.waitFor({state:'hidden'});
+    // The close event clears the highlight and removes the dialog after it becomes hidden.
+    await dialog.waitFor({state:'detached'});
     assert.ok(await page.evaluate(()=>!CSS.highlights.has('board-reference-passage')));
   }
   for(const width of [1560,390]){
