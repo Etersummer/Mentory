@@ -28,6 +28,11 @@ A&=\begin{bmatrix}1&2\\3&4\end{bmatrix}\\
 });
 
 test('预算区间后的矩阵、偏导和独立公式环境各自闭合',()=>{
+  for(const suffix of ['+v','^T']){
+    const product='2\\begin{pmatrix}1\\\\2\\end{pmatrix}'+suffix;
+    assert.deepEqual(isolateMath('$'+product+'$').formulas.map(f=>f.tex),[product]);
+    assert.match(renderMarkdown('$'+product+'$',{katex,factory:markdown}),/class="katex"/);
+  }
   const matrix=String.raw`\begin{aligned}H&=\begin{pmatrix}1&2\\2&1\end{pmatrix}\end{aligned}`;
   for(const prefix of ['预算 $100 到 $250，','预算 $100-$250: ','<p>$100 至 $250。</p><p>']){
     for(const formula of [matrix,'\\(x_1\\)','\\[x_1\\]']){
@@ -40,6 +45,7 @@ test('预算区间后的矩阵、偏导和独立公式环境各自闭合',()=>{
 
 test('教具预处理只保护正文金额，不改脚本、属性和代码中的美元符号',async()=>{
   const {processWidget}=await import('../server/widgets.mjs');
+  assert.ok(processWidget('<p>$1,000$ 与 $1,2,3$</p>').includes('\\(1,000\\) 与 \\(1,2,3\\)'));
   const script='<script>window.price="$250，$x$"</script>';
   const code='<code data-price="$100">$250，$x$</code>';
   const output=processWidget(script+code+'<p>预算 $100 到 $250，$x$ 与 $100+x$</p>');

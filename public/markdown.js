@@ -19,7 +19,7 @@ function inlineMathLooksValid(tex) {
   if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(withoutText))return false;
   if(/^\d[\d.,]*\s+[A-Za-z]{2,}(?:\s|$)/.test(tex))return false;
   // Ratios may contain only numbers and colons, as in $1:1:1$.
-  if(numericRatio.test(tex))return true;
+  if(numericRatio.test(tex)||/^\d+(?:,\d+)+$/.test(tex))return true;
   return /[A-Za-z\\=^_{}+*/|<>()\[\]-]/.test(tex)||/^[-+]?\d+(?:\.\d+)?$/.test(tex);
 }
 function plausiblePartialDollar(text) {
@@ -59,8 +59,9 @@ export function isolateMath(source,{streaming=false}={}) {
     if(open) {
       const start=i+open.length,end=closeAt(source,close,start,open==='$');
       // A price cannot span HTML paragraphs or consume a separately delimited derivation.
-      if(open==='$' && /^\d[\d,]*(?:\.\d+)?\s*(?:[-+*/(，。：；,:;]\s*)?(?:\\[(\[]|<\/|<br\b|\\begin\{)/i.test(source.slice(start))
-        && !(end!==-1 && /\\end\{[^}]+\}\s*$/.test(source.slice(start,end)))){
+      const pricePrefix=open==='$' && source.slice(start).match(/^\d[\d,]*(?:\.\d+)?\s*(?:([-+*/(，。：；,:;])\s*)?(\\[(\[]|<\/|<br\b|\\begin\{)/i);
+      // A coefficient and a matrix can share a single inline pair, including a suffix.
+      if(pricePrefix && (pricePrefix[2]!=='\\begin{' || end===-1 || /[，。：；:;]/.test(pricePrefix[1]||''))){
         output+=source[i++];
         continue;
       }
