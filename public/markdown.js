@@ -60,6 +60,11 @@ export function isolateMath(source,{streaming=false}={}) {
     }
     if(open) {
       const start=i+open.length,end=closeAt(source,close,start,open==='$');
+      // OpenMAIC may already have converted the next formula to \(…\) or \[…\].
+      if(open==='$' && /^\d[\d,]*(?:\.\d+)?\s*[-+*/(]?\s*\\[(\[]/.test(source.slice(start))){
+        output+=source[i++];
+        continue;
+      }
       if(end!==-1) {
         const tex=source.slice(start,end);
         if(open!=='$'||(inlineMathLooksValid(tex)&&!/^\d/.test(source[end+1]||''))) {const to=end+close.length;keep(tex,display,source.slice(i,to));i=to;continue;}
