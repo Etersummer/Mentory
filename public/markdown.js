@@ -15,7 +15,8 @@ const numericRatio=/^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+$/;
 function inlineMathLooksValid(tex) {
   if(!tex||tex.trim()!==tex||/[\r\n]/.test(tex))return false;
   // Ordinary currency and prose ("$5 and $10", "价格$5与$10") remain text.
-  const withoutText=tex.replace(/\\(?:text|textrm|textnormal|textbf|textit)\s*\{[^{}]*\}/g,'x');
+  const withoutText=tex.replace(/\\(?:text|textrm|textnormal|textbf|textit)\s*\{[^{}]*\}/g,'x')
+    .replace(/_\s*\{[\p{Script=Han}\d]+\}/gu,'_x');
   if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(withoutText))return false;
   if(/^\d[\d.,]*\s+[A-Za-z]{2,}(?:\s|$)/.test(tex))return false;
   // Ratios may contain only numbers and colons, as in $1:1:1$.
@@ -25,7 +26,8 @@ function inlineMathLooksValid(tex) {
 function plausiblePartialDollar(text) {
   const trimmed=text.trim();
   if(!trimmed||/^\d[\d.,]*(?:\s|$)/.test(trimmed))return false;
-  return /[A-Za-z\\=^_{}+*/|<>()\[\]-]/.test(trimmed)&&!/[\r\n\p{Script=Han}]/u.test(trimmed.replace(/\\text\{[^}]*\}?/g,''));
+  return /[A-Za-z\\=^_{}+*/|<>()\[\]-]/.test(trimmed)&&!/[\r\n\p{Script=Han}]/u.test(
+    trimmed.replace(/\\text\{[^}]*\}?/g,'').replace(/_\s*\{[\p{Script=Han}\d]+\}?/gu,'_x'));
 }
 const MATH_ENVIRONMENTS=new Set(['align','align*','alignat','alignat*','aligned','alignedat','equation','equation*','gather','gather*','gathered','split','cases','dcases','matrix','pmatrix','bmatrix','Bmatrix','vmatrix','Vmatrix','smallmatrix','array']);
 function environmentEnd(source,name,start){let depth=1;const pattern=/\\(begin|end)\{([^}]+)\}/g;pattern.lastIndex=start;let match;while((match=pattern.exec(source))){if(match[2]!==name||escaped(source,match.index))continue;depth+=match[1]==='begin'?1:-1;if(depth===0)return pattern.lastIndex;}return -1;}
