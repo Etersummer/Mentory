@@ -14,6 +14,8 @@ function closeAt(text, delimiter, start, singleLine=false) {
 const numericRatio=/^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+$/;
 function inlineMathLooksValid(tex) {
   if(!tex||tex.trim()!==tex||/[\r\n]/.test(tex))return false;
+  // In "$100+$x$" the second dollar starts the variable after the amount.
+  if(/^\d[\d,]*(?:\.\d+)?(?:\s*[-+*/(]$|[。；，])/.test(tex))return false;
   // Ordinary currency and prose ("$5 and $10", "价格$5与$10") remain text.
   const withoutText=tex.replace(/\\(?:text|textrm|textnormal|textbf|textit)\s*\{[^{}]*\}/g,'x');
   if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(withoutText))return false;
