@@ -207,8 +207,9 @@ try {
         && row.closest('details').open && rect.height>0 && rect.top>=view.top && rect.bottom<=view.bottom;
     }));
     await page.keyboard.press('Escape');
-    // The close event clears the highlight and removes the dialog after it becomes hidden.
-    await dialog.waitFor({state:'detached'});
+    // A role locator stops matching a hidden dialog before its close handler
+    // clears the highlight. Wait for the actual DOM node to be removed.
+    await page.locator('dialog.board-history').waitFor({state:'detached'});
     assert.ok(await page.evaluate(()=>!CSS.highlights.has('board-reference-passage')));
   }
   for(const width of [1560,390]){
