@@ -14,8 +14,6 @@ function closeAt(text, delimiter, start, singleLine=false) {
 const numericRatio=/^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?)+$/;
 function inlineMathLooksValid(tex) {
   if(!tex||tex.trim()!==tex||/[\r\n]/.test(tex))return false;
-  // In "$100+$x$" the second dollar starts the variable after the amount.
-  if(/^\d[\d,]*(?:\.\d+)?(?:\s*[-+*/(]$|[。；，])/.test(tex))return false;
   // Ordinary currency and prose ("$5 and $10", "价格$5与$10") remain text.
   const withoutText=tex.replace(/\\(?:text|textrm|textnormal|textbf|textit)\s*\{[^{}]*\}/g,'x');
   if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(withoutText))return false;
@@ -61,12 +59,18 @@ export function isolateMath(source,{streaming=false}={}) {
     if(open) {
       const start=i+open.length,end=closeAt(source,close,start,open==='$');
       // OpenMAIC may already have converted the next formula to \(…\) or \[…\].
-      if(open==='$' && /^\d[\d,]*(?:\.\d+)?\s*[-+*/(]?\s*\\[(\[]/.test(source.slice(start))){
+      if(open==='$' && /^\d[\d,]*(?:\.\d+)?\s*(?:[-+*/(]\s*)?\\[(\[]/.test(source.slice(start))){
         output+=source[i++];
         continue;
       }
       if(end!==-1) {
         const tex=source.slice(start,end);
+        // In "$100+$x$" the second dollar opens a formula. Preserve standalone "$2+$".
+        if(open==='$' && /^\d[\d,]*(?:\.\d+)?(?:\s*[-+*/(]$|[。；，])/.test(tex)
+          && /\S/.test(source[end+1]||'') && (streaming || closeAt(source,'$',end+1,true)!==-1)){
+          output+=source[i++];
+          continue;
+        }
         if(open!=='$'||(inlineMathLooksValid(tex)&&!/^\d/.test(source[end+1]||''))) {const to=end+close.length;keep(tex,display,source.slice(i,to));i=to;continue;}
       } else if(open!=='$'||plausiblePartialDollar(source.slice(start))) {
         keep('',display,source.slice(i),streaming,!streaming);i=source.length;continue;

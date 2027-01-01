@@ -15,6 +15,7 @@ test('数字公式、转义、代码、流式输入和金额不串行',()=>{
   const text='价格 $5 和 $10。\\$20，`$code$`，$100$ 和 $100+x$';
   assert.deepEqual(isolateMath(text).formulas.map(f=>f.tex),['100','100+x']);
   assert.ok(isolateMath('PV=$100+$x',{streaming:true}).formulas[0].pending);
+  assert.deepEqual(isolateMath('$2+$ 和 $1，2x$').formulas.map(f=>f.tex),['2+','1，2x']);
 });
 test('多行推导、矩阵、偏导和积分交给真实 KaTeX',()=>{
   const source=String.raw`$$\begin{aligned}
